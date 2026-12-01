@@ -1,6 +1,6 @@
 # P Retail Electronics — Customer Storefront
 
-A separate Vite + React customer-facing storefront for Paulo Manalang's Electronics organization. It shares the existing Paulo Electronics Supabase project with the admin application. It does not create a second product catalog or a second image library.
+A separate Vite + React customer-facing storefront for Paulo Manalang's Electronics organization. It shares the existing Paulo Electronics Supabase project with the admin application. It does not create a second product catalog or a second image library. The interface follows a premium computer-hardware retail direction: editorial dark hero, restrained accent color, product-focused cards, responsive layouts, and persistent light/dark themes.
 
 ## What is included
 
@@ -13,6 +13,9 @@ A separate Vite + React customer-facing storefront for Paulo Manalang's Electron
 - Customer cancellation of their own pending orders.
 - Catalog Realtime listeners where enabled, with a 60-second refresh fallback.
 - Existing Supabase Storage product photos via `products.image_url`.
+- Persistent light/dark mode (uses the device preference on first visit, then remembers the customer's selection).
+- Subtle CSS motion for hero entrance, product hover, card reveal, modal transitions, and cart drawer; no animation dependency is required.
+- Optimized WebP hero artwork in `public/hardware-collection.webp`.
 
 ## Important order/payment behaviour
 
@@ -74,9 +77,4 @@ npm run typecheck
 npm run build
 ```
 
-The project source is prepared, but a clean production build should be run locally after `npm install` because package registry access was unavailable in the preparation environment.
-
-
-## Appearance and dark mode
-
-The storefront includes an updated responsive visual design and a light/dark mode switch in the header. The selected theme is persisted in local storage. On first visit, the storefront follows the device color-scheme preference. This is a frontend-only update and does not require a database migration.
+The updated TSX/JSX source check passed. A full Vite production build could not be completed in the preparation environment because npm package installation timed out. Run `npm install` and `npm run build` locally before deployment.

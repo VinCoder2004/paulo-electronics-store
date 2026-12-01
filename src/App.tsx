@@ -36,9 +36,11 @@ function App() {
   const [catalogError, setCatalogError] = useState('')
   const [page, setPage] = useState<Page>('shop')
   const [theme, setTheme] = useState<'light' | 'dark'>(() => {
-    const saved = localStorage.getItem('pretail-store-theme')
-    if (saved === 'light' || saved === 'dark') return saved
-    return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+    try {
+      const saved = localStorage.getItem('pretail-store-theme')
+      if (saved === 'light' || saved === 'dark') return saved
+      return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+    } catch { return 'light' }
   })
   const [search, setSearch] = useState('')
   const [category, setCategory] = useState('All')
@@ -67,11 +69,11 @@ function App() {
     } catch { localStorage.removeItem('pretail-store-cart') }
   }, [])
   useEffect(() => { localStorage.setItem('pretail-store-cart', JSON.stringify(cart)) }, [cart])
+
   useEffect(() => {
     document.documentElement.dataset.theme = theme
-    const themeColor = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')
-    if (themeColor) themeColor.content = theme === 'dark' ? '#0a1221' : '#f5f7fb'
-    localStorage.setItem('pretail-store-theme', theme)
+    try { localStorage.setItem('pretail-store-theme', theme) } catch { /* Storage may be disabled. */ }
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#0b111b' : '#f7f8f5')
   }, [theme])
 
   useEffect(() => {
@@ -238,19 +240,19 @@ function App() {
   if (!isSupabaseConfigured) return <div className="config-screen"><div className="config-card"><div className="brand-mark">P</div><h1>Connect your store</h1><p>Add your Supabase project URL and publishable/anon key to <code>.env.local</code> to load the live Electronics catalog.</p><code>VITE_SUPABASE_URL=...</code><code>VITE_SUPABASE_ANON_KEY=...</code></div></div>
   if (!authReady) return <div className="loading-screen"><div className="spinner"/><span>Opening P Retail Electronics…</span></div>
 
-  return <div className={`store-shell theme-${theme}`}>
+  return <div className="store-shell">
     <div className="top-promo">PC components, upgrades and everyday tech essentials <span>•</span> P Retail Co. Electronics</div>
     <header className="site-header">
       <button className="brand" onClick={() => { setPage('shop'); setCategory('All') }} aria-label="P Retail home"><span className="brand-mark">P</span><span><b>P RETAIL</b><small>ELECTRONICS</small></span></button>
       <nav className="main-nav"><button className={page === 'shop' ? 'active' : ''} onClick={() => setPage('shop')}>Shop</button><button className={page === 'orders' ? 'active' : ''} onClick={() => session ? setPage('orders') : (setAuthMode('login'), setAuthOpen(true))}>My Orders</button><button className={page === 'account' ? 'active' : ''} onClick={() => session ? setPage('account') : (setAuthMode('login'), setAuthOpen(true))}>My Account</button></nav>
-      <div className="header-actions"><label className="header-search"><span>⌕</span><input value={search} onChange={e => { setSearch(e.target.value); setPage('shop') }} placeholder="Search products..." /></label><button className="theme-toggle" onClick={() => setTheme(current => current === 'light' ? 'dark' : 'light')} aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`} title={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}><span aria-hidden="true">{theme === 'light' ? '☾' : '☀'}</span></button><button className="account-chip" onClick={() => session ? setPage('account') : (setAuthMode('login'), setAuthOpen(true))}>{session ? initials(profile?.first_name, profile?.last_name) : '♙'}</button><button className="cart-button" onClick={() => setCartOpen(true)}>Bag <span>{cartCount}</span></button></div>
+      <div className="header-actions"><label className="header-search"><span className="search-symbol" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.2 4.2"/></svg></span><input value={search} onChange={e => { setSearch(e.target.value); setPage('shop') }} placeholder="Search products..." /></label><button className="theme-toggle" onClick={() => setTheme(current => current === 'light' ? 'dark' : 'light')} aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`} aria-pressed={theme === 'dark'} title={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}><span aria-hidden="true">{theme === 'light' ? <svg viewBox="0 0 24 24"><path d="M20.3 15.1A8.5 8.5 0 0 1 8.9 3.7 8.7 8.7 0 1 0 20.3 15.1Z"/></svg> : <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>}</span></button><button className="account-chip" onClick={() => session ? setPage('account') : (setAuthMode('login'), setAuthOpen(true))}>{session ? initials(profile?.first_name, profile?.last_name) : <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.3"/><path d="M5.2 20c.8-3.3 3-5 6.8-5s6 1.7 6.8 5"/></svg>}</button><button className="cart-button" onClick={() => setCartOpen(true)}>Bag <span>{cartCount}</span></button></div>
     </header>
 
     {notice && <div className="notice-bar"><span>{notice}</span><button onClick={() => setNotice('')} aria-label="Dismiss">×</button></div>}
 
     {page === 'shop' && <>
-      <section className="hero"><div className="hero-content"><span className="eyebrow">BUILT FOR YOUR NEXT UPGRADE</span><h1>Power your setup.<br/><em>Find your edge.</em></h1><p>Explore processors, graphics cards, memory, storage and PC essentials selected for your build.</p><button className="button button-light" onClick={() => { setCategory('All'); document.getElementById('catalog')?.scrollIntoView({ behavior: 'smooth' }) }}>Explore products <span>↗</span></button><div className="hero-proof"><span>✓</span> Secure ordering <span>✓</span> Live stock availability <span>✓</span> Local support</div></div><div className="hero-orb orb-one"/><div className="hero-orb orb-two"/><div className="hero-chip">P RETAIL<br/><b>COMPONENTS</b></div></section>
-      <section className="benefits"><div><span>▣</span><b>Genuine components</b><small>Carefully listed PC hardware</small></div><div><span>◷</span><b>Live availability</b><small>Stock updates from our system</small></div><div><span>⌑</span><b>Order tracking</b><small>Follow your order status</small></div><div><span>₱</span><b>Philippine peso</b><small>Clear local pricing</small></div></section>
+      <section className="hero"><div className="hero-content"><span className="eyebrow hero-eyebrow"><i/> BUILT FOR YOUR NEXT UPGRADE</span><h1>Make room<br/>for <em>better.</em></h1><p>Performance parts, dependable essentials, and the components that bring your next build together.</p><div className="hero-actions"><button className="button button-light" onClick={() => { setCategory('All'); document.getElementById('catalog')?.scrollIntoView({ behavior: 'smooth' }) }}>Explore the collection <span>↗</span></button><span className="hero-note">Thoughtful picks for every kind of setup.</span></div><div className="hero-proof"><span>✓</span> Live stock availability <span>✓</span> Secure order placement <span>✓</span> Local support</div></div><div className="hero-art"><div className="hero-art-top"><span>THE HARDWARE EDIT</span><span>01 — 04</span></div><div className="hero-image-frame"><img src="/hardware-collection.webp" alt="A curated collection of processors, graphics cards, memory, storage and PC components"/></div><div className="hero-float-card"><span>BUILD WITH CONFIDENCE</span><b>The right parts.<br/>The right performance.</b></div><div className="hero-art-caption">P RETAIL <span>•</span> COMPONENTS & TECHNOLOGY</div></div></section>
+      <section className="benefits"><div><span><svg viewBox="0 0 24 24"><path d="m12 3 8 4.2v9.6L12 21l-8-4.2V7.2L12 3Z"/><path d="m4.3 7.4 7.7 4 7.7-4M12 11.5V21"/></svg></span><b>Genuine components</b><small>Carefully listed PC hardware</small></div><div><span><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.3-5.6L4 8.8"/><path d="M4 4v4.8h4.8M12 7v5l3.2 2"/></svg></span><b>Live availability</b><small>Stock updates from our system</small></div><div><span><svg viewBox="0 0 24 24"><path d="M6 3.5h12a2 2 0 0 1 2 2V21l-8-4-8 4V5.5a2 2 0 0 1 2-2Z"/><path d="M9 8h6m-6 4h6"/></svg></span><b>Order tracking</b><small>Follow your order status</small></div><div><span><svg viewBox="0 0 24 24"><path d="M12 2v20M17 6H9.5a3.5 3.5 0 1 0 0 7h5a3.5 3.5 0 1 1 0 7H6"/></svg></span><b>Philippine peso</b><small>Clear local pricing</small></div></section>
       <main id="catalog" className="catalog-section"><div className="section-intro"><div><span className="eyebrow">THE COMPONENT COLLECTION</span><h2>Find the right part.</h2><p>Browse our current Electronics catalog.</p></div><div className="catalog-count">{catalog.length} products <span>·</span> Live catalog</div></div>
         <div className="catalog-toolbar"><div className="category-pills">{categories.map(name => <button key={name} className={category === name ? 'selected' : ''} onClick={() => setCategory(name)}>{name}</button>)}</div><label className="sort-select"><span>Sort by</span><select value={sort} onChange={e => setSort(e.target.value)}><option value="featured">Featured</option><option value="name">Name</option><option value="price-low">Price: Low to High</option><option value="price-high">Price: High to Low</option></select></label></div>
         {catalogError && <div className="inline-error">Unable to load products: {catalogError}</div>}
