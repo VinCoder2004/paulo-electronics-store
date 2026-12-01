@@ -35,6 +35,11 @@ function App() {
   const [catalogLoading, setCatalogLoading] = useState(true)
   const [catalogError, setCatalogError] = useState('')
   const [page, setPage] = useState<Page>('shop')
+  const [theme, setTheme] = useState<'light' | 'dark'>(() => {
+    const saved = localStorage.getItem('pretail-store-theme')
+    if (saved === 'light' || saved === 'dark') return saved
+    return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+  })
   const [search, setSearch] = useState('')
   const [category, setCategory] = useState('All')
   const [sort, setSort] = useState('featured')
@@ -62,6 +67,12 @@ function App() {
     } catch { localStorage.removeItem('pretail-store-cart') }
   }, [])
   useEffect(() => { localStorage.setItem('pretail-store-cart', JSON.stringify(cart)) }, [cart])
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme
+    const themeColor = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')
+    if (themeColor) themeColor.content = theme === 'dark' ? '#0a1221' : '#f5f7fb'
+    localStorage.setItem('pretail-store-theme', theme)
+  }, [theme])
 
   useEffect(() => {
     if (!supabase) { setAuthReady(true); setCatalogLoading(false); return }
@@ -227,12 +238,12 @@ function App() {
   if (!isSupabaseConfigured) return <div className="config-screen"><div className="config-card"><div className="brand-mark">P</div><h1>Connect your store</h1><p>Add your Supabase project URL and publishable/anon key to <code>.env.local</code> to load the live Electronics catalog.</p><code>VITE_SUPABASE_URL=...</code><code>VITE_SUPABASE_ANON_KEY=...</code></div></div>
   if (!authReady) return <div className="loading-screen"><div className="spinner"/><span>Opening P Retail Electronics…</span></div>
 
-  return <div className="store-shell">
+  return <div className={`store-shell theme-${theme}`}>
     <div className="top-promo">PC components, upgrades and everyday tech essentials <span>•</span> P Retail Co. Electronics</div>
     <header className="site-header">
       <button className="brand" onClick={() => { setPage('shop'); setCategory('All') }} aria-label="P Retail home"><span className="brand-mark">P</span><span><b>P RETAIL</b><small>ELECTRONICS</small></span></button>
       <nav className="main-nav"><button className={page === 'shop' ? 'active' : ''} onClick={() => setPage('shop')}>Shop</button><button className={page === 'orders' ? 'active' : ''} onClick={() => session ? setPage('orders') : (setAuthMode('login'), setAuthOpen(true))}>My Orders</button><button className={page === 'account' ? 'active' : ''} onClick={() => session ? setPage('account') : (setAuthMode('login'), setAuthOpen(true))}>My Account</button></nav>
-      <div className="header-actions"><label className="header-search"><span>⌕</span><input value={search} onChange={e => { setSearch(e.target.value); setPage('shop') }} placeholder="Search products..." /></label><button className="account-chip" onClick={() => session ? setPage('account') : (setAuthMode('login'), setAuthOpen(true))}>{session ? initials(profile?.first_name, profile?.last_name) : '♙'}</button><button className="cart-button" onClick={() => setCartOpen(true)}>Bag <span>{cartCount}</span></button></div>
+      <div className="header-actions"><label className="header-search"><span>⌕</span><input value={search} onChange={e => { setSearch(e.target.value); setPage('shop') }} placeholder="Search products..." /></label><button className="theme-toggle" onClick={() => setTheme(current => current === 'light' ? 'dark' : 'light')} aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`} title={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}><span aria-hidden="true">{theme === 'light' ? '☾' : '☀'}</span></button><button className="account-chip" onClick={() => session ? setPage('account') : (setAuthMode('login'), setAuthOpen(true))}>{session ? initials(profile?.first_name, profile?.last_name) : '♙'}</button><button className="cart-button" onClick={() => setCartOpen(true)}>Bag <span>{cartCount}</span></button></div>
     </header>
 
     {notice && <div className="notice-bar"><span>{notice}</span><button onClick={() => setNotice('')} aria-label="Dismiss">×</button></div>}

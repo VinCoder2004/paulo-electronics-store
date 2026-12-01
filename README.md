@@ -75,3 +75,8 @@ npm run build
 ```
 
 The project source is prepared, but a clean production build should be run locally after `npm install` because package registry access was unavailable in the preparation environment.
+
+
+## Appearance and dark mode
+
+The storefront includes an updated responsive visual design and a light/dark mode switch in the header. The selected theme is persisted in local storage. On first visit, the storefront follows the device color-scheme preference. This is a frontend-only update and does not require a database migration.

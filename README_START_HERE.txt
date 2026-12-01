@@ -17,3 +17,10 @@ IMPORTANT:
 - Stock is reserved until Electronics staff completes the order.
 - The SQL migration also adds complete_electronics_store_order(...) for an Admin-side fulfilment button to call. The current Admin UI still needs that button wired before real fulfilment use.
 - This is a demo-ready storefront implementation; test the migration and build locally before deployment.
+
+
+UI UPDATE
+- The storefront now has a refreshed premium hardware-store design and responsive layout.
+- Use the moon/sun button in the header to switch between light and dark mode.
+- The selected theme is saved on this device and restored on the next visit. On first visit, the storefront follows the device theme.
+- No extra dependency or Supabase migration is needed for the visual update.
